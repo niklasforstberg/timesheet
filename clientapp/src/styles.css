@@ -439,10 +439,11 @@ button.timer-clock:hover { color: var(--accent); }
 .cal-cell.red.outside .cal-date { color: color-mix(in srgb, var(--danger) 45%, var(--surface)); }
 .cal-hours { font-size: 16px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .cal-sum {
-  display: flex; align-items: center; justify-content: flex-end; padding-right: 14px;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 14px;
   border-left: 1px solid var(--border); font-weight: 500; font-variant-numeric: tabular-nums;
 }
 .cal-head .cal-sum { justify-content: flex-end; font-weight: 400; }
+.cal-avg { font-size: 12px; font-weight: 400; color: var(--muted-2); }
 
 .report-subhead { margin: 28px 0 10px; }
 .bar-row {
@@ -486,6 +487,7 @@ button.timer-clock:hover { color: var(--accent); }
   .cal-cell { height: 52px; padding: 4px; }
   .cal-hours { font-size: 12px; }
   .cal-sum { padding-right: 6px; font-size: 12px; }
+  .cal-avg { font-size: 10px; }
   .bar-row { grid-template-columns: minmax(0, 1fr) 56px 40px; }
   .bar-track { grid-column: 1 / -1; grid-row: 2; padding-bottom: 8px; }
 }

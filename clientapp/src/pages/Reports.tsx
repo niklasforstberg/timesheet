@@ -143,6 +143,8 @@ export default function Reports() {
           const days = Array.from({ length: 7 }, (_, i) => addDays(w, i));
           const weekTotal = days.reduce((s, d) => s + (perDay.get(dayKey(d)) ?? 0), 0);
           const wk = dayKey(w);
+          // Ordinary workdays: Monday–Friday that aren't holidays.
+          const workdays = days.filter(d => d.getDay() !== 0 && d.getDay() !== 6 && !holidays.has(dayKey(d))).length;
           return (
             <div key={wk} className={`cal-row cal-week-row${week && dayKey(week) === wk ? " selected" : ""}`}
               title={`Visa uppgifter vecka ${isoWeek(w)}`} onClick={() => setWeek(week && dayKey(week) === wk ? null : w)}>
@@ -164,7 +166,12 @@ export default function Reports() {
                   </div>
                 );
               })}
-              <div className="cal-sum">{weekTotal ? formatHours(weekTotal) : "–"}</div>
+              <div className="cal-sum">
+                <span>{weekTotal ? formatHours(weekTotal) : "–"}</span>
+                {weekTotal > 0 && workdays > 0 && (
+                  <span className="cal-avg" title={`Snitt per arbetsdag (${workdays} arbetsdagar)`}>{formatHours(weekTotal / workdays)}/dag</span>
+                )}
+              </div>
             </div>
           );
         })}
