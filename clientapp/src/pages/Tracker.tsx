@@ -91,7 +91,7 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
             <span className="day-total">
               {key !== today && (
                 <button className="btn btn-ghost btn-icon day-add" title="Lägg till tid den här dagen" aria-label="Lägg till tid den här dagen"
-                  onClick={() => setAddAt(dayStartFor(key, list))}><Plus size={16} /></button>
+                  onClick={() => setAddAt(dayStartFor(key, list))}><Plus size={14} /></button>
               )}
               <span className="total-label">Totalt:</span> {formatDuration(sum(list) + (key === runningKey ? runningSeconds : 0))}
             </span>
