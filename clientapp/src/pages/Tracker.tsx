@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, ChevronDown, Clock, Copy, EllipsisVertical, List, Play, Trash2 } from "lucide-react";
+import { Calendar, ChevronDown, Clock, Copy, EllipsisVertical, List, Play, Plus, Trash2 } from "lucide-react";
 import {
   createEntry, deleteEntry, getEntries, getProjects, getRunning, getSuggestions, startTimer, stopTimer, updateEntry,
   type EntryInput, type TimeEntry,
@@ -53,6 +53,9 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
   weekStart: Date; alwaysShow: boolean; running: TimeEntry | null; now: number;
 }) {
   const weekEnd = addDays(weekStart, 7);
+  // Start of a new entry added from a past day's header.
+  const [addAt, setAddAt] = useState<Date | null>(null);
+  const today = dayKey(new Date(now));
   const { data: entries = [] } = useQuery({
     queryKey: ["entries", dayKey(weekStart)],
     queryFn: () => getEntries(weekStart, weekEnd),
@@ -85,15 +88,28 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
         <div key={key} className="day">
           <div className="day-header">
             <span className="day-title">{formatDayHeading(new Date(`${key}T00:00`))}</span>
-            <span className="day-total"><span className="total-label">Totalt:</span> {formatDuration(sum(list) + (key === runningKey ? runningSeconds : 0))}</span>
+            <span className="day-total">
+              {key !== today && (
+                <button className="btn btn-ghost btn-icon day-add" title="Lägg till tid den här dagen" aria-label="Lägg till tid den här dagen"
+                  onClick={() => setAddAt(dayStartFor(key, list))}><Plus size={16} /></button>
+              )}
+              <span className="total-label">Totalt:</span> {formatDuration(sum(list) + (key === runningKey ? runningSeconds : 0))}
+            </span>
           </div>
           {groupEntries(list).map(g => g.length === 1
             ? <EntryRow key={g[0].id} entry={g[0]} />
             : <EntryGroup key={g[0].id} entries={g} />)}
         </div>
       ))}
+      <EntryModal open={addAt !== null} entry={null} start={addAt ?? undefined} onClose={() => setAddAt(null)} />
     </section>
   );
+}
+
+// A new entry on a past day starts where the day's last entry ended, or at 08:00.
+function dayStartFor(key: string, list: TimeEntry[]): Date {
+  const ends = list.filter(e => e.end).map(e => new Date(e.end!).getTime());
+  return ends.length ? new Date(Math.max(...ends)) : new Date(`${key}T08:00`);
 }
 
 const sum = (list: TimeEntry[]) => list.reduce((s, e) => s + secondsBetween(e.start, e.end), 0);

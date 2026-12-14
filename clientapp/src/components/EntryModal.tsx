@@ -12,10 +12,12 @@ interface Props {
   onClose: () => void;
   /** Null creates a new entry. */
   entry: TimeEntry | null;
+  /** For a new entry: when it starts (default an hour ago); it lasts an hour. */
+  start?: Date;
 }
 
 // Create or edit an entry. End before start means the entry runs past midnight.
-export default function EntryModal({ open, onClose, entry }: Props) {
+export default function EntryModal({ open, onClose, entry, start: newStart }: Props) {
   const qc = useQueryClient();
   const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: getProjects });
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: getMe });
@@ -31,8 +33,8 @@ export default function EntryModal({ open, onClose, entry }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const s = entry ? new Date(entry.start) : new Date(Date.now() - 3600_000);
-    const e = entry?.end ? new Date(entry.end) : new Date();
+    const s = entry ? new Date(entry.start) : newStart ?? new Date(Date.now() - 3600_000);
+    const e = entry?.end ? new Date(entry.end) : new Date(s.getTime() + 3600_000);
     setDescription(entry?.description ?? "");
     // A new entry starts on the default project, with its billable setting.
     const fallback = projects.find(p => p.id === me?.defaultProjectId && !p.archived);

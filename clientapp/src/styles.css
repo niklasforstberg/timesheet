@@ -215,6 +215,8 @@ button.timer-clock:hover { color: var(--accent); }
 }
 .week-total, .day-total { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .day-total { font-size: 16px; }
+.day-total { display: flex; align-items: center; }
+.day-add { height: 26px; width: 26px; margin-right: 8px; color: var(--muted-2); }
 .total-label { font-size: 12px; font-weight: 400; color: var(--muted-2); margin-right: 4px; }
 
 .day { background: var(--surface); border: 1px solid var(--hairline); margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
