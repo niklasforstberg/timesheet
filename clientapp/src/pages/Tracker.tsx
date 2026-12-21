@@ -7,7 +7,7 @@ import {
 } from "../api/data";
 import {
   addDays, dayKey, formatClock, formatDayHeading, formatDuration, formatTimer, formatWeekHeading,
-  parseClock, parseDuration, secondsBetween, startOfWeek,
+  isoWeek, parseClock, parseDuration, secondsBetween, startOfWeek,
 } from "../lib/time";
 import { useClickOutside } from "../lib/useClickOutside";
 import { getMe } from "../api/auth";
@@ -81,9 +81,10 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
   return (
     <section className="week">
       <div className="week-header">
-        <span>{formatWeekHeading(weekStart)}</span>
+        <span><span className="week-badge">v{isoWeek(weekStart)}</span>{formatWeekHeading(weekStart)}</span>
         <span className="week-total"><span className="total-label">Veckototal:</span> {formatDuration(sum(entries) + runningSeconds)}</span>
       </div>
+      <div className="week-days">
       {days.map(([key, list]) => (
         <div key={key} className="day">
           <div className="day-header">
@@ -101,6 +102,7 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
             : <EntryGroup key={g[0].id} entries={g} />)}
         </div>
       ))}
+      </div>
       <EntryModal open={addAt !== null} entry={null} start={addAt ?? undefined} onClose={() => setAddAt(null)} />
     </section>
   );
