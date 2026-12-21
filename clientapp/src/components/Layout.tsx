@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { ChartColumn, Clock, FolderKanban, LogOut, PiggyBank, Settings } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChartColumn, Clock, FolderKanban, LogOut, Palmtree, PiggyBank, Settings, X } from "lucide-react";
 import { getMe, logout } from "../api/auth";
-import { getRunning } from "../api/data";
-import { formatTimer, secondsBetween } from "../lib/time";
+import { dismissVacationWarning, getRunning, getVacation } from "../api/data";
+import { addDays, combine, formatTimer, secondsBetween } from "../lib/time";
 import { useClickOutside } from "../lib/useClickOutside";
 
 export default function Layout() {
@@ -24,13 +24,40 @@ export default function Layout() {
         <div className="sidebar-section">Analysera</div>
         <NavLink to="/reports"><ChartColumn size={18} /><span>Rapporter</span></NavLink>
         <NavLink to="/timebank"><PiggyBank size={18} /><span>Tidsbank</span></NavLink>
+        <NavLink to="/vacation"><Palmtree size={18} /><span>Semester</span></NavLink>
         <div className="sidebar-section">Hantera</div>
         <NavLink to="/projects"><FolderKanban size={18} /><span>Projekt</span></NavLink>
         <NavLink to="/settings"><Settings size={18} /><span>Inställningar</span></NavLink>
       </aside>
       <main className="content">
+        <VacationWarning />
         <Outlet />
       </main>
+    </div>
+  );
+}
+
+// Shown on every page once the days over the carry-over cap no longer fit in
+// the workdays left of the vacation year (with a week to spare); dismissable per year.
+function VacationWarning() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["vacation"], queryFn: getVacation });
+  const dismiss = useMutation({
+    mutationFn: dismissVacationWarning,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vacation"] }),
+  });
+  const w = data?.warning;
+  if (!w) return null;
+
+  const lastDay = addDays(combine(w.yearEnd, "00:00"), -1).toLocaleDateString("sv-SE", { day: "numeric", month: "long" });
+  return (
+    <div className="banner">
+      <span>
+        Du har {w.remaining} semesterdagar kvar men högst {w.maxSaved} kan sparas. Ta ut {w.lost} {w.lost === 1 ? "dag" : "dagar"} till
+        senast {lastDay}, annars går de förlorade – det finns {w.freeWorkdays} lediga arbetsdagar kvar. <Link to="/vacation">Planera semester</Link>
+      </span>
+      <button className="btn btn-ghost btn-icon" aria-label="Dölj varningen" disabled={dismiss.isPending}
+        onClick={() => dismiss.mutate(w.yearStart)}><X size={14} /></button>
     </div>
   );
 }

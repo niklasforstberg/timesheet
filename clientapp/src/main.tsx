@@ -14,6 +14,7 @@ import Projects from "./pages/Projects";
 import Settings from "./pages/Settings";
 import Reports from "./pages/Reports";
 import Timebank from "./pages/Timebank";
+import Vacation from "./pages/Vacation";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
           { index: true, element: <Tracker /> },
           { path: "reports", element: <Reports /> },
           { path: "timebank", element: <Timebank /> },
+          { path: "vacation", element: <Vacation /> },
           { path: "projects", element: <Projects /> },
           { path: "settings", element: <Settings /> },
         ],

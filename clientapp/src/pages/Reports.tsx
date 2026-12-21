@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getClients, getEntries, getHolidays, getProjects, getRunning, type TimeEntry } from "../api/data";
+import { getClients, getEntries, getHolidays, getProjects, getRunning, getVacation, type TimeEntry } from "../api/data";
 import { addDays, dayKey, formatHours, isoWeek, secondsBetween, startOfWeek } from "../lib/time";
 
 const WEEKDAYS = ["mån", "tis", "ons", "tor", "fre", "lör", "sön"];
@@ -29,6 +29,8 @@ export default function Reports() {
   const { data: running = null } = useQuery({ queryKey: ["running"], queryFn: getRunning });
   const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: getProjects });
   const { data: clients = [] } = useQuery({ queryKey: ["clients"], queryFn: getClients });
+  const { data: vacation } = useQuery({ queryKey: ["vacation"], queryFn: getVacation });
+  const vacationDays = new Set(vacation?.days ?? []);
   // The grid can span two years around new year.
   const years = [...new Set([gridStart.getFullYear(), addDays(gridEnd, -1).getFullYear()])];
   const holidays = new Map(useQueries({
@@ -143,8 +145,8 @@ export default function Reports() {
           const days = Array.from({ length: 7 }, (_, i) => addDays(w, i));
           const weekTotal = days.reduce((s, d) => s + (perDay.get(dayKey(d)) ?? 0), 0);
           const wk = dayKey(w);
-          // Ordinary workdays: Monday–Friday that aren't holidays.
-          const workdays = days.filter(d => d.getDay() !== 0 && d.getDay() !== 6 && !holidays.has(dayKey(d))).length;
+          // Ordinary workdays: Monday–Friday that aren't holidays or vacation.
+          const workdays = days.filter(d => d.getDay() !== 0 && d.getDay() !== 6 && !holidays.has(dayKey(d)) && !vacationDays.has(dayKey(d))).length;
           return (
             <div key={wk} className={`cal-row cal-week-row${week && dayKey(week) === wk ? " selected" : ""}`}
               title={`Visa uppgifter vecka ${isoWeek(w)}`} onClick={() => setWeek(week && dayKey(week) === wk ? null : w)}>
@@ -156,12 +158,14 @@ export default function Reports() {
                 const outside = d < month || d >= monthEnd;
                 const holiday = holidays.get(key);
                 const red = holiday !== undefined || d.getDay() === 0 || d.getDay() === 6;
+                const onVacation = vacationDays.has(key);
                 return (
                   <div key={key}
-                    className={`cal-cell${outside ? " outside" : ""}${red ? " red" : ""}${key === today ? " today" : ""}`}
+                    className={`cal-cell${outside ? " outside" : ""}${red ? " red" : ""}${onVacation ? " vacation" : ""}${key === today ? " today" : ""}`}
                     style={secs ? { background: `color-mix(in srgb, var(--accent) ${Math.round(8 + shade * 32)}%, var(--surface))` } : undefined}
-                    title={`${d.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}${holiday ? ` (${holiday})` : ""}: ${formatHours(secs)}`}>
+                    title={`${d.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}${holiday ? ` (${holiday})` : ""}${onVacation ? " (semester)" : ""}: ${formatHours(secs)}`}>
                     <span className="cal-date">{d.getDate()}</span>
+                    {onVacation && <span className="cal-vacation">Semester</span>}
                     <span className="cal-hours">{secs ? formatHours(secs) : ""}</span>
                   </div>
                 );

@@ -12,6 +12,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
     public DbSet<TimebankTarget> TimebankTargets => Set<TimebankTarget>();
+    public DbSet<VacationDay> VacationDays => Set<VacationDay>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -70,6 +71,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             e.Property(t => t.Note).HasMaxLength(200);
             e.HasOne<Project>().WithMany().HasForeignKey(t => t.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(t => new { t.ProjectId, t.WeekStart, t.OnlyThisWeek }).IsUnique();
+        });
+
+        b.Entity<VacationDay>(e =>
+        {
+            e.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(v => new { v.UserId, v.Date }).IsUnique();
         });
     }
 }

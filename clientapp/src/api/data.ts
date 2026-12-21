@@ -118,3 +118,15 @@ export const saveTimebankTarget = (projectId: number, t: Omit<TimebankTarget, "i
   apiFetch<void>(`/api/timebank/${projectId}/targets`, json("POST", t));
 export const deleteTimebankTarget = (projectId: number, id: number) =>
   apiFetch<void>(`/api/timebank/${projectId}/targets/${id}`, json("DELETE"));
+
+export interface VacationSettings { start: string; openingDays: number; daysPerYear: number; yearStartMonth: number; maxSaved: number | null }
+/** end is exclusive; lost is what the cap takes when the year ends. */
+export interface VacationYear { start: string; end: string; opening: number; used: number; remaining: number; lost: number }
+export interface VacationWarning { yearStart: string; yearEnd: string; remaining: number; maxSaved: number; lost: number; freeWorkdays: number }
+export interface Vacation { settings: VacationSettings | null; days: string[]; years: VacationYear[]; warning: VacationWarning | null }
+export const getVacation = () => apiFetch<Vacation>("/api/vacation");
+export const saveVacation = (s: VacationSettings) => apiFetch<void>("/api/vacation", json("PUT", s));
+export const resetVacation = () => apiFetch<void>("/api/vacation", json("DELETE"));
+export const setVacationDay = (date: string, on: boolean) => apiFetch<void>(`/api/vacation/days/${date}`, json(on ? "PUT" : "DELETE"));
+export const dismissVacationWarning = (yearStart: string) =>
+  apiFetch<void>("/api/vacation/warning/dismiss", json("POST", { yearStart }));

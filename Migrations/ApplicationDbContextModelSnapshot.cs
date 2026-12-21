@@ -326,6 +326,24 @@ namespace Timesheet.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<int>("VacationDaysPerYear")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("VacationMaxSaved")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VacationOpeningDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("VacationStart")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("VacationWarningDismissed")
+                        .HasColumnType("date");
+
+                    b.Property<int>("VacationYearStartMonth")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DefaultProjectId");
@@ -334,6 +352,28 @@ namespace Timesheet.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Timesheet.Models.VacationDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("VacationDays");
                 });
 
             modelBuilder.Entity("TagTimeEntry", b =>
@@ -427,6 +467,15 @@ namespace Timesheet.Migrations
                         .WithMany()
                         .HasForeignKey("DefaultProjectId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Timesheet.Models.VacationDay", b =>
+                {
+                    b.HasOne("Timesheet.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Timesheet.Models.Client", b =>

@@ -235,6 +235,10 @@ button.timer-clock:hover { color: var(--accent); }
   height: 32px; padding: 0 16px; background: var(--day);
 }
 .day-title { font-size: 12px; color: var(--muted-2); }
+.vacation-label {
+  margin-left: 8px; padding: 1px 6px; border-radius: 3px;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px;
+}
 .day-title::first-letter { text-transform: uppercase; }
 
 .entry {
@@ -456,6 +460,9 @@ button.timer-clock:hover { color: var(--accent); }
 }
 .cal-head .cal-sum { justify-content: flex-end; font-weight: 400; }
 .cal-avg { font-size: 12px; font-weight: 400; color: var(--muted-2); }
+.cal-cell { position: relative; }
+.cal-cell.vacation { box-shadow: inset 0 3px 0 var(--accent); }
+.cal-vacation { position: absolute; top: 6px; right: 8px; font-size: 11px; color: var(--accent); }
 
 .report-subhead { margin: 28px 0 10px; }
 .bar-row {
@@ -547,3 +554,33 @@ button.timer-clock:hover { color: var(--accent); }
 }
 .group-chevron svg { transition: transform 0.15s; }
 .group-chevron.open svg { transform: rotate(180deg); }
+
+/* ── Vacation ──────────────────────────────────────── */
+.banner {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  padding: 10px 12px; margin-bottom: 16px; font-size: 13px;
+  background: var(--danger-soft); color: var(--danger);
+}
+.banner a { color: inherit; font-weight: 500; }
+.banner .btn-icon { color: inherit; flex-shrink: 0; }
+
+.vac-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.vac-month { padding: 12px; }
+.vac-month-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.vac-month-name { font-weight: 500; }
+.vac-month-name::first-letter { text-transform: uppercase; }
+.vac-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.vac-day-name { text-align: center; font-size: 11px; color: var(--muted-2); padding-bottom: 2px; }
+.vac-day-name.red { color: var(--danger); }
+.vac-day {
+  height: 28px; border: 1px solid transparent; border-radius: 3px; background: none;
+  font: inherit; font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.vac-day:hover:not(:disabled) { border-color: var(--accent); }
+.vac-day:disabled { cursor: default; color: var(--muted); }
+.vac-day.red, .vac-day.red:disabled { color: var(--danger); }
+.vac-day.on { background: var(--accent); color: #fff; }
+.vac-day.today { border-color: var(--text); }
+@media (max-width: 760px) {
+  .cal-vacation { display: none; }
+}

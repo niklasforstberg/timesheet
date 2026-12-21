@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, ChevronDown, Clock, Copy, EllipsisVertical, List, Play, Plus, Trash2 } from "lucide-react";
 import {
-  createEntry, deleteEntry, getEntries, getProjects, getRunning, getSuggestions, startTimer, stopTimer, updateEntry,
+  createEntry, deleteEntry, getEntries, getProjects, getRunning, getSuggestions, getVacation, startTimer, stopTimer, updateEntry,
   type EntryInput, type TimeEntry,
 } from "../api/data";
 import {
@@ -60,6 +60,10 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
     queryKey: ["entries", dayKey(weekStart)],
     queryFn: () => getEntries(weekStart, weekEnd),
   });
+  // Vacation days show up as days of their own, even with nothing tracked.
+  const { data: vacation } = useQuery({ queryKey: ["vacation"], queryFn: getVacation });
+  const vacationDays = useMemo(() => new Set((vacation?.days ?? [])
+    .filter(d => d >= dayKey(weekStart) && d < dayKey(weekEnd))), [vacation, weekStart, weekEnd]);
 
   // The running entry isn't in the list, but it counts towards its day and week.
   const runningKey = running && new Date(running.start) >= weekStart && new Date(running.start) < weekEnd
@@ -69,12 +73,13 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
   const days = useMemo(() => {
     const map = new Map<string, TimeEntry[]>();
     if (runningKey) map.set(runningKey, []);
+    for (const d of vacationDays) map.set(d, []);
     for (const e of entries) {
       const key = dayKey(new Date(e.start));
       map.set(key, [...(map.get(key) ?? []), e]);
     }
     return [...map.entries()].sort(([a], [b]) => b.localeCompare(a));
-  }, [entries, runningKey]);
+  }, [entries, runningKey, vacationDays]);
 
   if (days.length === 0 && !alwaysShow) return null;
 
@@ -88,7 +93,10 @@ function WeekSection({ weekStart, alwaysShow, running, now }: {
       {days.map(([key, list]) => (
         <div key={key} className="day">
           <div className="day-header">
-            <span className="day-title">{formatDayHeading(new Date(`${key}T00:00`))}</span>
+            <span className="day-title">
+              {formatDayHeading(new Date(`${key}T00:00`))}
+              {vacationDays.has(key) && <span className="vacation-label">Semester</span>}
+            </span>
             <span className="day-total">
               {key !== today && (
                 <button className="btn btn-ghost btn-icon day-add" title="Lägg till tid den här dagen" aria-label="Lägg till tid den här dagen"

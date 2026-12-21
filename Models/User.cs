@@ -12,6 +12,19 @@ public class User
     /// <summary>Pre-selected on new entries when nothing else is chosen.</summary>
     public int? DefaultProjectId { get; set; }
 
+    /// <summary>Day the vacation balance counts from; null when vacation isn't set up.</summary>
+    public DateOnly? VacationStart { get; set; }
+    /// <summary>Days left on VacationStart.</summary>
+    public int VacationOpeningDays { get; set; }
+    /// <summary>Days added at the start of each vacation year.</summary>
+    public int VacationDaysPerYear { get; set; }
+    /// <summary>Month (1–12) the vacation year starts in.</summary>
+    public int VacationYearStartMonth { get; set; } = 4;
+    /// <summary>Most days carried into the next vacation year; null = no limit.</summary>
+    public int? VacationMaxSaved { get; set; }
+    /// <summary>Start of the vacation year whose "days will be lost" warning was dismissed.</summary>
+    public DateOnly? VacationWarningDismissed { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastSeenAt { get; set; }
 

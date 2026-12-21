@@ -10,7 +10,8 @@ namespace Timesheet.Endpoints;
 // project minus that week's target is added to the opening balance. Weeks run
 // Monday–Sunday in the user's time zone; an entry counts in the week it starts.
 // A scheduled target is spread over Monday–Friday and loses a fifth for each
-// weekday that is a Swedish holiday; single-week exceptions are taken as given.
+// weekday that is a Swedish holiday or a vacation day; single-week exceptions
+// are taken as given.
 public static class TimebankEndpoints
 {
     public static void MapTimebankEndpoints(this IEndpointRouteBuilder app)
@@ -31,6 +32,7 @@ public static class TimebankEndpoints
                 .ToListAsync();
             var ids = projects.Select(p => p.Id).ToList();
             var targets = await db.TimebankTargets.Where(t => ids.Contains(t.ProjectId)).ToListAsync();
+            var vacation = (await db.VacationDays.Where(v => v.UserId == userId).Select(v => v.Date).ToListAsync()).ToHashSet();
 
             var firstUtc = projects.Count == 0 ? now : projects.Min(p => ToUtc(p.TimebankStart!.Value, zone));
             var entries = await db.TimeEntries
@@ -52,7 +54,8 @@ public static class TimebankEndpoints
                 {
                     var weekdays = Enumerable.Range(0, 5).Select(i => w.AddDays(i)).ToList();
                     var holidays = weekdays.Select(SwedishHolidays.Name).OfType<string>().ToList();
-                    var workdays = weekdays.Where(d => SwedishHolidays.Name(d) == null).ToList();
+                    var vacationDays = weekdays.Count(vacation.Contains);
+                    var workdays = weekdays.Where(d => SwedishHolidays.Name(d) == null && !vacation.Contains(d)).ToList();
 
                     var exception = own.FirstOrDefault(t => t.OnlyThisWeek && t.WeekStart == w);
                     var schedule = own.Where(t => !t.OnlyThisWeek && t.WeekStart <= w).MaxBy(t => t.WeekStart);
@@ -64,7 +67,8 @@ public static class TimebankEndpoints
                     projected = w < thisWeek || workdays.Count == 0
                         ? balance
                         : balance + (int)Math.Round((double)target * workdays.Count(d => d > today) / workdays.Count);
-                    var note = exception?.Note is { Length: > 0 } n ? n : string.Join(", ", holidays);
+                    var vacationNote = vacationDays switch { 0 => null, 1 => "Semester 1 dag", _ => $"Semester {vacationDays} dagar" };
+                    var note = exception?.Note is { Length: > 0 } n ? n : string.Join(", ", holidays.Append(vacationNote).OfType<string>());
                     weeks.Add(new WeekDto(w, target, worked, worked - target, balance, note, w == thisWeek));
                 }
                 weeks.Reverse();

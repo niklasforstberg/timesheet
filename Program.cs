@@ -114,6 +114,7 @@ app.MapTimeEntryEndpoints();
 app.MapImportEndpoints();
 app.MapTimebankEndpoints();
 app.MapHolidayEndpoints();
+app.MapVacationEndpoints();
 
 // MCP clients authenticate with a personal access token, not the SPA's JWT
 app.MapMcp("/mcp")
