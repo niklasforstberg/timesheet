@@ -5,7 +5,7 @@ import {
   getHolidays, getVacation, resetVacation, saveVacation, setVacationDay, type Vacation, type VacationYear,
 } from "../api/data";
 import Modal from "../components/Modal";
-import { addDays, combine, dayKey } from "../lib/time";
+import { addDays, combine, dayKey, isoWeek } from "../lib/time";
 
 const WEEKDAYS = ["mån", "tis", "ons", "tor", "fre", "lör", "sön"];
 const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("sv-SE", { month: "long" }));
@@ -105,6 +105,8 @@ function Year({ vacation, year }: { vacation: Vacation; year: VacationYear }) {
           const lead = (m.getDay() + 6) % 7;
           const cells: (Date | null)[] = Array.from({ length: lead }, () => null);
           for (let d = m; d.getMonth() === m.getMonth(); d = addDays(d, 1)) cells.push(d);
+          // Each row starts with its week number.
+          const items = cells.flatMap((d, i) => i % 7 === 0 ? [isoWeek(addDays(m, i - lead)), d] : [d]);
           return (
             <div key={dayKey(m)} className="card vac-month">
               <div className="vac-month-head">
@@ -112,8 +114,10 @@ function Year({ vacation, year }: { vacation: Vacation; year: VacationYear }) {
                 <span className="muted small">{workdays(m)} arbetsdagar</span>
               </div>
               <div className="vac-grid">
+                <div />
                 {WEEKDAYS.map((w, i) => <div key={w} className={`vac-day-name${i >= 5 ? " red" : ""}`}>{w.slice(0, 2)}</div>)}
-                {cells.map((d, i) => {
+                {items.map((d, i) => {
+                  if (typeof d === "number") return <div key={`w${i}`} className="vac-week">v{d}</div>;
                   if (!d) return <div key={`x${i}`} />;
                   const key = dayKey(d);
                   const holiday = holidays.get(key);
